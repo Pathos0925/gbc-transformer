@@ -1,0 +1,13 @@
+build/
+tools/vendor/
+a.ihx
+*.gb
+*.GB
+*.ihx
+*.map
+*.noi
+*.sav
+._*
+.DS_Store
+*.o
+*.dSYM/
