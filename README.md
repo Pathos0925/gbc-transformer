@@ -1,5 +1,8 @@
 # gbc-transformer
 
+<img width="378" height="504" alt="IMG_4019" src="https://github.com/user-attachments/assets/f0fa45be-902f-496c-b78c-23a16ffbb83f" />
+
+
 TinyStories-260K running locally on a stock Game Boy Color.
 
 This is a proof-of-concept GBDK-2020 ROM that runs a quantized transformer
