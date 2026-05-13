@@ -239,8 +239,8 @@ class Runtime:
                     k[i] = clamp_i16(trunc_shift(v0 * freq - v1 * fci, Q12))
                     k[i + 1] = clamp_i16(trunc_shift(v0 * fci + v1 * freq, Q12))
 
-            self.k_cache[layer][pos] = k[:]
-            self.v_cache[layer][pos] = v[:]
+            self.k_cache[layer][pos] = [sat_i16(kv) for kv in k]
+            self.v_cache[layer][pos] = [sat_i16(vv) for vv in v]
 
             xb = [0] * DIM
             for h in range(N_HEADS):

@@ -74,46 +74,40 @@ static uint32_t q8_read_u32_selected(uint32_t offset, uint16_t *active_chunk) {
 
 static uint32_t cache_byte_offset(uint8_t layer, uint8_t pos, uint8_t idx, uint8_t is_value) {
     uint32_t item = ((uint32_t)layer * GBC_Q8_MAX_CONTEXT * KV_DIM) + ((uint32_t)pos * KV_DIM) + idx;
-    uint32_t base = is_value ? ((uint32_t)N_LAYERS * GBC_Q8_MAX_CONTEXT * KV_DIM * 4UL) : 0;
-    return base + (item * 4UL);
+    uint32_t base = is_value ? ((uint32_t)N_LAYERS * GBC_Q8_MAX_CONTEXT * KV_DIM * 2UL) : 0;
+    return base + (item * 2UL);
 }
 
-static void sram_write_i32(uint32_t offset, int32_t value) {
+static void sram_write_i16(uint32_t offset, int16_t value) {
     uint16_t pos = (uint16_t)(offset & 0x1FFFU);
     SWITCH_RAM_MBC5((uint8_t)(offset >> 13));
     _SRAM[pos] = (uint8_t)value;
     _SRAM[pos + 1] = (uint8_t)(value >> 8);
-    _SRAM[pos + 2] = (uint8_t)(value >> 16);
-    _SRAM[pos + 3] = (uint8_t)(value >> 24);
-    SWITCH_RAM_MBC5(0);
 }
 
-static int32_t sram_read_i32(uint32_t offset) {
+static int16_t sram_read_i16(uint32_t offset) {
     uint16_t pos = (uint16_t)(offset & 0x1FFFU);
-    uint32_t value;
+    uint16_t value;
     SWITCH_RAM_MBC5((uint8_t)(offset >> 13));
-    value = (uint32_t)_SRAM[pos];
-    value |= (uint32_t)_SRAM[pos + 1] << 8;
-    value |= (uint32_t)_SRAM[pos + 2] << 16;
-    value |= (uint32_t)_SRAM[pos + 3] << 24;
-    SWITCH_RAM_MBC5(0);
-    return (int32_t)value;
+    value = (uint16_t)_SRAM[pos];
+    value |= (uint16_t)_SRAM[pos + 1] << 8;
+    return (int16_t)value;
 }
 
 static void cache_write_key(uint8_t layer, uint8_t pos, uint8_t idx, int32_t value) {
-    sram_write_i32(cache_byte_offset(layer, pos, idx, 0), value);
+    sram_write_i16(cache_byte_offset(layer, pos, idx, 0), clamp_q12_i16(value));
 }
 
 static void cache_write_value(uint8_t layer, uint8_t pos, uint8_t idx, int32_t value) {
-    sram_write_i32(cache_byte_offset(layer, pos, idx, 1), value);
+    sram_write_i16(cache_byte_offset(layer, pos, idx, 1), clamp_q12_i16(value));
 }
 
 static int32_t cache_read_key(uint8_t layer, uint8_t pos, uint8_t idx) {
-    return sram_read_i32(cache_byte_offset(layer, pos, idx, 0));
+    return (int32_t)sram_read_i16(cache_byte_offset(layer, pos, idx, 0));
 }
 
 static int32_t cache_read_value(uint8_t layer, uint8_t pos, uint8_t idx) {
-    return sram_read_i32(cache_byte_offset(layer, pos, idx, 1));
+    return (int32_t)sram_read_i16(cache_byte_offset(layer, pos, idx, 1));
 }
 
 static uint8_t name_eq(const char *a, const char *b, uint8_t len) {
